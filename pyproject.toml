@@ -1,0 +1,19 @@
+[project]
+name = "datacontract-cli-example"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "valery briz", email = "valerybriz@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb==1.5.6",
+]
+
+[project.scripts]
+datacontract-cli-example = "datacontract_cli_example:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"

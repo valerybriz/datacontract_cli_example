@@ -1,0 +1,116 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:cdmx:ecobici
+name: Ecobici
+version: 1.0.0
+status: active
+description:
+  purpose: One row per Ecobici bike-share station in the Mexico City sample, with its location and dock count.
+  usage: Preview the table with scripts/preview_tables.py, or lint this contract with datacontract lint.
+  limitations: Sample stations, not the official Ecobici catalog.
+tags:
+  - cdmx
+  - ecobici
+servers:
+  - server: local
+    type: duckdb
+    environment: local
+    description: DuckDB database. Paths are resolved from the working directory, so run the CLI from the repository root.
+    database: data/cdmx.duckdb
+    schema: main
+schema:
+  - name: ecobici
+    physicalName: ecobici
+    physicalType: table
+    description: Ecobici stations in Mexico City.
+    quality:
+      - type: library
+        metric: rowCount
+        description: The ecobici table is not empty.
+        mustBeGreaterThan: 0
+        dimension: completeness
+      - type: sql
+        description: Every station lies inside the Mexico City bounding box.
+        query: >
+          SELECT COUNT(*) FROM ecobici
+          WHERE latitude NOT BETWEEN 19.0 AND 19.6
+             OR longitude NOT BETWEEN -99.4 AND -98.9
+        mustBe: 0
+        dimension: accuracy
+    properties:
+      - name: id
+        logicalType: integer
+        physicalType: INTEGER
+        primaryKey: true
+        required: true
+        description: Surrogate key.
+      - name: station_code
+        logicalType: integer
+        physicalType: INTEGER
+        required: true
+        unique: true
+        description: Station number.
+        logicalTypeOptions:
+          minimum: 1
+        examples:
+          - 1
+          - 271
+      - name: name
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Station name, usually the crossing streets.
+        logicalTypeOptions:
+          minLength: 1
+      - name: alcaldia
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Mexico City borough (alcaldía).
+        logicalTypeOptions:
+          minLength: 1
+      - name: colonia
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Neighborhood of the station.
+        logicalTypeOptions:
+          minLength: 1
+      - name: address
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Street address or intersection.
+        logicalTypeOptions:
+          minLength: 1
+      - name: latitude
+        logicalType: number
+        physicalType: REAL
+        required: true
+        description: Latitude in decimal degrees.
+        logicalTypeOptions:
+          minimum: 19.0
+          maximum: 19.6
+      - name: longitude
+        logicalType: number
+        physicalType: REAL
+        required: true
+        description: Longitude in decimal degrees.
+        logicalTypeOptions:
+          minimum: -99.4
+          maximum: -98.9
+      - name: docks
+        logicalType: integer
+        physicalType: INTEGER
+        required: true
+        description: Number of bike docks at the station.
+        logicalTypeOptions:
+          minimum: 1
+      - name: status
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Whether the station is in service.
+        enum:
+          - value: active
+          - value: maintenance

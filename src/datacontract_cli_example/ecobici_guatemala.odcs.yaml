@@ -1,0 +1,116 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:datacontract:guatemala:ecobici
+name: Ecobici Guatemala
+version: 1.0.0
+status: active
+description:
+  purpose: Same Ecobici station shape as the Mexico City contract, but the allowed location is Guatemala City.
+  usage: From the repository root, run datacontract test on this file. It reads the ecobici table and the location checks fail.
+  limitations: The latitude and longitude box is Guatemala City on purpose. It does not describe the Mexico City sample.
+tags:
+  - guatemala
+  - ecobici
+servers:
+  - server: local
+    type: duckdb
+    environment: local
+    description: DuckDB database. Paths are resolved from the working directory, so run the CLI from the repository root.
+    database: data/cdmx.duckdb
+    schema: main
+schema:
+  - name: ecobici
+    physicalName: ecobici
+    physicalType: table
+    description: Ecobici stations expected inside Guatemala City.
+    quality:
+      - type: library
+        metric: rowCount
+        description: The ecobici table is not empty.
+        mustBeGreaterThan: 0
+        dimension: completeness
+      - type: sql
+        description: Every station lies inside the Guatemala City bounding box.
+        query: >
+          SELECT COUNT(*) FROM ecobici
+          WHERE latitude NOT BETWEEN 14.45 AND 14.75
+             OR longitude NOT BETWEEN -90.65 AND -90.40
+        mustBe: 0
+        dimension: accuracy
+    properties:
+      - name: id
+        logicalType: integer
+        physicalType: INTEGER
+        primaryKey: true
+        required: true
+        description: Surrogate key.
+      - name: station_code
+        logicalType: integer
+        physicalType: INTEGER
+        required: true
+        unique: true
+        description: Station number.
+        logicalTypeOptions:
+          minimum: 1
+        examples:
+          - 1
+          - 271
+      - name: name
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Station name, usually the crossing streets.
+        logicalTypeOptions:
+          minLength: 1
+      - name: alcaldia
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Borough or municipality of the station.
+        logicalTypeOptions:
+          minLength: 1
+      - name: colonia
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Neighborhood of the station.
+        logicalTypeOptions:
+          minLength: 1
+      - name: address
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Street address or intersection.
+        logicalTypeOptions:
+          minLength: 1
+      - name: latitude
+        logicalType: number
+        physicalType: REAL
+        required: true
+        description: Latitude in decimal degrees. Allowed range is Guatemala City.
+        logicalTypeOptions:
+          minimum: 14.45
+          maximum: 14.75
+      - name: longitude
+        logicalType: number
+        physicalType: REAL
+        required: true
+        description: Longitude in decimal degrees. Allowed range is Guatemala City.
+        logicalTypeOptions:
+          minimum: -90.65
+          maximum: -90.40
+      - name: docks
+        logicalType: integer
+        physicalType: INTEGER
+        required: true
+        description: Number of bike docks at the station.
+        logicalTypeOptions:
+          minimum: 1
+      - name: status
+        logicalType: string
+        physicalType: TEXT
+        required: true
+        description: Whether the station is in service.
+        enum:
+          - value: active
+          - value: maintenance
